@@ -1,0 +1,30 @@
+name: Daily Collect 每日500条
+on:
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install
+        run: pip install requests
+      - name: Collect
+        run: python main.py daily 500
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: "bili-$(date +%Y%m%d_%H%M)"
+          path: data/
+          retention-days: 30
+      - name: Push data
+        run: |
+          git config user.name "bot"
+          git config user.email "bot@github.com"
+          git add data/
+          git diff --cached --quiet || (git commit -m "auto $(date -Iseconds)" && git push)
